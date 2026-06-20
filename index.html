@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mostafa Sayed Soltan — Data Analyst</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a14;
+    --bg-soft:#0f0f1c;
+    --indigo:#4f46e5;
+    --pink:#ff2d87;
+    --cyan:#00e5ff;
+    --amber:#ffb020;
+    --ink:#eceaf6;
+    --muted:#8d8aa8;
+    --line: rgba(236,234,246,0.10);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'DM Sans', sans-serif;
+    overflow-x:hidden;
+    cursor:none;
+  }
+  @media (hover:none){ body{cursor:auto;} }
+  h1,h2,h3,.eyebrow{font-family:'Syne', sans-serif;}
+
+  #bgCanvas{
+    position:fixed;
+    inset:0;
+    z-index:0;
+    pointer-events:none;
+  }
+
+  .cursor-dot, .cursor-ring{
+    position:fixed;
+    top:0; left:0;
+    pointer-events:none;
+    border-radius:50%;
+    z-index:9999;
+    transform:translate(-50%,-50%);
+  }
+  .cursor-dot{
+    width:7px;height:7px;
+    background:var(--cyan);
+    box-shadow:0 0 8px var(--cyan);
+  }
+  .cursor-ring{
+    width:32px;height:32px;
+    border:1.5px solid var(--pink);
+    transition: width .2s, height .2s, border-color .2s, opacity .2s;
+  }
+  @media (hover:none){ .cursor-dot,.cursor-ring{display:none;} }
+
+  .wrap{
+    position:relative;
+    z-index:2;
+    max-width:1080px;
+    margin:0 auto;
+    padding:0 28px;
+  }
+
+  nav{
+    position:fixed;
+    top:0;left:0;right:0;
+    z-index:50;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:22px 32px;
+    backdrop-filter:blur(10px);
+    background:rgba(10,10,20,0.55);
+    border-bottom:1px solid var(--line);
+  }
+  .logo{
+    font-weight:800;
+    letter-spacing:0.5px;
+    font-size:18px;
+  }
+  .logo span{color:var(--cyan);}
+  nav ul{
+    list-style:none;
+    display:flex;
+    gap:30px;
+  }
+  nav a{
+    color:var(--muted);
+    text-decoration:none;
+    font-size:14px;
+    letter-spacing:.3px;
+    transition:color .25s;
+  }
+  nav a:hover{color:var(--ink);}
+
+  section{
+    position:relative;
+    z-index:2;
+    padding:140px 0 60px;
+  }
+
+  .hero{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    padding-top:90px;
+  }
+  .eyebrow{
+    display:inline-flex;
+    align-items:center;
+    gap:10px;
+    color:var(--amber);
+    font-size:13px;
+    letter-spacing:2px;
+    text-transform:uppercase;
+    margin-bottom:22px;
+    font-weight:700;
+  }
+  .eyebrow::before{
+    content:'';
+    width:30px;height:1px;
+    background:var(--amber);
+  }
+  .hero h1{
+    font-size:clamp(40px, 7vw, 84px);
+    line-height:1.02;
+    font-weight:800;
+    letter-spacing:-1px;
+    background:linear-gradient(100deg, var(--ink) 30%, var(--cyan) 55%, var(--pink) 80%);
+    -webkit-background-clip:text;
+    background-clip:text;
+    color:transparent;
+    margin-bottom:22px;
+  }
+  .hero p.lede{
+    max-width:560px;
+    font-size:18px;
+    line-height:1.7;
+    color:var(--muted);
+    margin-bottom:40px;
+  }
+  .hero-cta{
+    display:flex;
+    gap:16px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:'Syne',sans-serif;
+    font-weight:700;
+    font-size:14px;
+    letter-spacing:.3px;
+    padding:15px 28px;
+    border-radius:999px;
+    text-decoration:none;
+    transition:transform .25s, box-shadow .25s;
+    display:inline-block;
+  }
+  .btn-primary{
+    background:linear-gradient(120deg, var(--indigo), var(--pink));
+    color:#fff;
+    box-shadow:0 8px 30px rgba(255,45,135,0.25);
+  }
+  .btn-primary:hover{transform:translateY(-3px); box-shadow:0 12px 36px rgba(255,45,135,0.4);}
+  .btn-ghost{
+    border:1px solid var(--line);
+    color:var(--ink);
+  }
+  .btn-ghost:hover{border-color:var(--cyan); color:var(--cyan); transform:translateY(-3px);}
+
+  .scroll-hint{
+    position:absolute;
+    bottom:36px; left:28px;
+    font-size:12px;
+    color:var(--muted);
+    letter-spacing:1.5px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    text-transform:uppercase;
+  }
+  .scroll-hint .bar{
+    width:1px;height:34px;
+    background:linear-gradient(var(--cyan), transparent);
+    animation:dropline 1.8s ease-in-out infinite;
+  }
+  @keyframes dropline{ 0%{opacity:0;transform:translateY(-6px);} 50%{opacity:1;} 100%{opacity:0;transform:translateY(8px);} }
+
+  .head-row{
+    display:flex;
+    align-items:baseline;
+    gap:18px;
+    margin-bottom:48px;
+  }
+  .head-num{
+    font-family:'Syne',sans-serif;
+    font-size:14px;
+    color:var(--cyan);
+    font-weight:700;
+    letter-spacing:1px;
+  }
+  .head-row h2{
+    font-size:clamp(28px,4vw,40px);
+    font-weight:800;
+    letter-spacing:-0.5px;
+  }
+  .head-row::after{
+    content:'';
+    flex:1;
+    height:1px;
+    background:var(--line);
+  }
+
+  .about-grid{
+    display:grid;
+    grid-template-columns:1.1fr 0.9fr;
+    gap:60px;
+    align-items:start;
+  }
+  .about-grid p{
+    color:var(--muted);
+    line-height:1.9;
+    font-size:16.5px;
+    margin-bottom:18px;
+  }
+  .stat-card{
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:24px;
+    margin-bottom:16px;
+    transition:border-color .25s, transform .25s;
+  }
+  .stat-card:hover{border-color:var(--pink); transform:translateX(-4px);}
+  .stat-card .num{
+    font-family:'Syne',sans-serif;
+    font-size:34px;
+    font-weight:800;
+    color:var(--cyan);
+  }
+  .stat-card .lab{
+    color:var(--muted);
+    font-size:13px;
+    letter-spacing:.4px;
+    text-transform:uppercase;
+    margin-top:4px;
+  }
+
+  .timeline{
+    position:relative;
+    padding-left:36px;
+    border-left:1px solid var(--line);
+  }
+  .tl-item{
+    position:relative;
+    padding-bottom:56px;
+  }
+  .tl-item:last-child{padding-bottom:0;}
+  .tl-dot{
+    position:absolute;
+    left:-42px;
+    top:4px;
+    width:13px;height:13px;
+    border-radius:50%;
+    background:var(--bg);
+    border:2px solid var(--pink);
+    box-shadow:0 0 0 5px rgba(255,45,135,0.08);
+  }
+  .tl-item.active .tl-dot{ border-color:var(--cyan); box-shadow:0 0 0 5px rgba(0,229,255,0.1);}
+  .tl-date{
+    font-size:12.5px;
+    color:var(--amber);
+    letter-spacing:1px;
+    text-transform:uppercase;
+    font-weight:700;
+    margin-bottom:8px;
+  }
+  .tl-item h3{
+    font-size:21px;
+    font-weight:700;
+    margin-bottom:4px;
+  }
+  .tl-org{
+    color:var(--muted);
+    font-size:14.5px;
+    font-style:italic;
+    margin-bottom:14px;
+  }
+  .tl-item ul{
+    list-style:none;
+    color:var(--muted);
+    font-size:15px;
+    line-height:1.8;
+  }
+  .tl-item ul li{
+    position:relative;
+    padding-left:18px;
+    margin-bottom:6px;
+  }
+  .tl-item ul li::before{
+    content:'';
+    position:absolute;
+    left:0; top:9px;
+    width:6px;height:6px;
+    background:var(--cyan);
+    border-radius:50%;
+  }
+  .tl-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:14px;
+  }
+  .tl-tags span{
+    font-size:11.5px;
+    padding:5px 12px;
+    border-radius:999px;
+    border:1px solid var(--line);
+    color:var(--muted);
+    letter-spacing:.3px;
+  }
+
+  .skills-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+    gap:18px;
+  }
+  .skill-card{
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:16px;
+    padding:26px;
+    transition:transform .25s, border-color .25s;
+  }
+  .skill-card:hover{ transform:translateY(-6px); border-color:var(--amber);}
+  .skill-card .ic{
+    width:40px;height:40px;
+    border-radius:10px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Syne',sans-serif;
+    font-weight:800;
+    font-size:14px;
+    margin-bottom:16px;
+    color:#0a0a14;
+  }
+  .skill-card h4{
+    font-size:17px;
+    margin-bottom:8px;
+  }
+  .skill-card p{
+    font-size:13.5px;
+    color:var(--muted);
+    line-height:1.6;
+  }
+  .bar-track{
+    margin-top:14px;
+    height:5px;
+    border-radius:99px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .bar-fill{
+    height:100%;
+    border-radius:99px;
+  }
+
+  .edu-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+  }
+  .edu-card{
+    background:var(--bg-soft);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:30px;
+  }
+  .edu-card .tag{
+    font-size:11.5px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    color:var(--pink);
+    font-weight:700;
+    margin-bottom:14px;
+    display:block;
+  }
+  .edu-card h3{font-size:19px; margin-bottom:6px;}
+  .edu-card .sub{color:var(--muted); font-size:14px; margin-bottom:4px;}
+
+  .project-card{
+    background:linear-gradient(135deg, rgba(79,70,229,0.12), rgba(255,45,135,0.06));
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:44px;
+    position:relative;
+    overflow:hidden;
+  }
+  .project-card::before{
+    content:'';
+    position:absolute;
+    width:300px;height:300px;
+    background:radial-gradient(circle, rgba(0,229,255,0.18), transparent 70%);
+    top:-100px; right:-80px;
+  }
+  .project-card .tag{
+    font-size:12px;
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+    color:var(--cyan);
+    font-weight:700;
+  }
+  .project-card h3{
+    font-size:28px;
+    margin:14px 0 16px;
+  }
+  .project-card p{
+    color:var(--muted);
+    line-height:1.8;
+    max-width:620px;
+    margin-bottom:20px;
+  }
+  .project-status{
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    font-size:13px;
+    color:var(--amber);
+    font-weight:700;
+  }
+  .project-status .dot{
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--amber);
+    animation:pulse 1.6s infinite;
+  }
+  @keyframes pulse{ 0%{box-shadow:0 0 0 0 rgba(255,176,32,0.5);} 70%{box-shadow:0 0 0 9px rgba(255,176,32,0);} 100%{box-shadow:0 0 0 0 rgba(255,176,32,0);} }
+
+  .contact{
+    text-align:center;
+    padding-bottom:90px;
+  }
+  .contact h2{
+    font-size:clamp(32px,5vw,52px);
+    font-weight:800;
+    margin-bottom:18px;
+    background:linear-gradient(100deg, var(--ink), var(--cyan));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .contact p{
+    color:var(--muted);
+    max-width:480px;
+    margin:0 auto 36px;
+    line-height:1.8;
+  }
+  .contact-links{
+    display:flex;
+    gap:16px;
+    justify-content:center;
+    flex-wrap:wrap;
+  }
+  footer{
+    text-align:center;
+    padding:30px 0 50px;
+    color:var(--muted);
+    font-size:13px;
+    border-top:1px solid var(--line);
+  }
+
+  .reveal{
+    opacity:0;
+    transform:translateY(28px);
+    transition:opacity .8s ease, transform .8s ease;
+  }
+  .reveal.in{opacity:1; transform:translateY(0);}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important;}
+    html{scroll-behavior:auto;}
+  }
+
+  @media (max-width:760px){
+    .about-grid, .edu-grid{grid-template-columns:1fr;}
+    nav ul{display:none;}
+    section{padding:100px 0 40px;}
+  }
+</style>
+</head>
+<body>
+
+<canvas id="bgCanvas"></canvas>
+<div class="cursor-dot" id="cdot"></div>
+<div class="cursor-ring" id="cring"></div>
+
+<nav>
+  <div class="logo">MS<span>.</span></div>
+  <ul>
+    <li><a href="#about">About</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#skills">Skills</a></li>
+    <li><a href="#education">Education</a></li>
+    <li><a href="#project">Project</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<div class="wrap">
+
+  <section class="hero" id="top">
+    <div class="eyebrow">Cairo, Egypt</div>
+    <h1>Mostafa Sayed Soltan<br>turns raw data<br>into clear answers.</h1>
+    <p class="lede">Operations specialist with three years of hands-on data work in sports analytics and ERP systems — now building toward a career as a data analyst, one clean dataset at a time.</p>
+    <div class="hero-cta">
+      <a href="#experience" class="btn btn-primary">View Experience</a>
+      <a href="#contact" class="btn btn-ghost">Get in Touch</a>
+    </div>
+    <div class="scroll-hint"><div class="bar"></div>Scroll</div>
+  </section>
+
+  <section id="about">
+    <div class="head-row"><span class="head-num">01</span><h2>About</h2></div>
+    <div class="about-grid reveal">
+      <div>
+        <p>I'm a geography graduate who found his way into data through sport. At StatsBomb, I spent three years moving from collecting live match data, to checking video quality, to coordinating information across hockey and basketball events — each step asking for more precision than the last.</p>
+        <p>Today I manage order operations on Octane Solutions' Odoo ERP system, and I'm completing a structured Data Analysis course covering Excel, SQL, Python, and Power BI. My next chapter is building dashboards and finding the stories inside numbers, full time.</p>
+      </div>
+      <div>
+        <div class="stat-card"><div class="num">3+</div><div class="lab">Years in data-focused roles</div></div>
+        <div class="stat-card"><div class="num">3</div><div class="lab">Internal promotions at StatsBomb</div></div>
+        <div class="stat-card"><div class="num">4</div><div class="lab">Core analytics tools in training</div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="head-row"><span class="head-num">02</span><h2>Experience</h2></div>
+    <div class="timeline reveal">
+
+      <div class="tl-item active">
+        <div class="tl-dot"></div>
+        <div class="tl-date">Jun 2026 — Present</div>
+        <h3>Operation Specialist</h3>
+        <div class="tl-org">Octane Solutions, Cairo</div>
+        <ul>
+          <li>Process and manage customer orders through the Odoo ERP system</li>
+          <li>Review and finalize order closures, maintaining accurate records end-to-end</li>
+          <li>Coordinate with internal teams to resolve data discrepancies</li>
+        </ul>
+        <div class="tl-tags"><span>Odoo ERP</span><span>Order Management</span><span>Data Accuracy</span></div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">Jul 2024 — May 2026</div>
+        <h3>Information Coordinator</h3>
+        <div class="tl-org">Hudl / StatsBomb, Cairo</div>
+        <ul>
+          <li>Promoted internally through three roles based on performance and reliability</li>
+          <li>Managed and built match schedules for hockey and basketball events</li>
+          <li>Researched and verified real-time match information for analytics products</li>
+        </ul>
+        <div class="tl-tags"><span>Scheduling</span><span>Data Verification</span><span>Sports Analytics</span></div>
+      </div>
+
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-date">Earlier roles at StatsBomb</div>
+        <h3>Video Quality Coordinator → Football Data Collector</h3>
+        <div class="tl-org">Hudl / StatsBomb, Cairo</div>
+        <ul>
+          <li>Reviewed match video feeds for quality and flagged inconsistencies</li>
+          <li>Captured live in-match football statistics for analytics database</li>
+          <li>Logged final player-level data for every match collected</li>
+        </ul>
+        <div class="tl-tags"><span>Live Data Collection</span><span>Quality Control</span></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="head-row"><span class="head-num">03</span><h2>Skills</h2></div>
+    <div class="skills-grid reveal">
+
+      <div class="skill-card">
+        <div class="ic" style="background:var(--cyan);">XL</div>
+        <h4>Excel</h4>
+        <p>Data cleaning, formulas, and structured reporting</p>
+        <div class="bar-track"><div class="bar-fill" style="width:80%; background:var(--cyan);"></div></div>
+      </div>
+
+      <div class="skill-card">
+        <div class="ic" style="background:var(--amber);">PBI</div>
+        <h4>Power BI</h4>
+        <p>Building dashboards and visualizing business data</p>
+        <div class="bar-track"><div class="bar-fill" style="width:70%; background:var(--amber);"></div></div>
+      </div>
+
+      <div class="skill-card">
+        <div class="ic" style="background:var(--pink);">SQL</div>
+        <h4>SQL</h4>
+        <p>Writing queries, joins, and cleaning scripts on SQL Server</p>
+        <div class="bar-track"><div class="bar-fill" style="width:65%; background:var(--pink);"></div></div>
+      </div>
+
+      <div class="skill-card">
+        <div class="ic" style="background:var(--indigo); color:#fff;">PY</div>
+        <h4>Python</h4>
+        <p>Data handling fundamentals for analysis workflows</p>
+        <div class="bar-track"><div class="bar-fill" style="width:55%; background:var(--indigo);"></div></div>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="head-row"><span class="head-num">04</span><h2>Education & Training</h2></div>
+    <div class="edu-grid reveal">
+      <div class="edu-card">
+        <span class="tag">Degree</span>
+        <h3>B.A. in Geography</h3>
+        <div class="sub">Helwan University</div>
+        <div class="sub">2020</div>
+      </div>
+      <div class="edu-card">
+        <span class="tag">In Progress</span>
+        <h3>Data Analysis Course</h3>
+        <div class="sub">Excel · SQL · Python · Power BI</div>
+        <div class="sub">Instant Institute, Dec 2025 — Jun 2026</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="project">
+    <div class="head-row"><span class="head-num">05</span><h2>Featured Project</h2></div>
+    <div class="project-card reveal">
+      <span class="tag">SQL Server · Power BI</span>
+      <h3>Marketing Analytics Portfolio Project</h3>
+      <p>An end-to-end analytics project cleaning and modeling customer journey, engagement, and sales data — built to surface marketing performance insights through an interactive Power BI dashboard.</p>
+      <div class="project-status"><div class="dot"></div>In Progress — Data Cleaning Phase</div>
+    </div>
+  </section>
+
+  <section id="contact" class="contact">
+    <div class="reveal">
+      <h2>Let's work together.</h2>
+      <p>Open to data analyst opportunities and happy to talk about how data can serve your business better.</p>
+      <div class="contact-links">
+        <a href="mailto:Mostafa.solta523@gmail.com" class="btn btn-primary">Email Me</a>
+        <a href="tel:+201141762674" class="btn btn-ghost">Call: 011 4176 2674</a>
+      </div>
+    </div>
+  </section>
+
+  <footer>© 2026 Mostafa Sayed Soltan — Cairo, Egypt</footer>
+
+</div>
+
+<script>
+const canvas = document.getElementById('bgCanvas');
+const ctx = canvas.getContext('2d');
+let w, h, particles;
+const colors = ['#4f46e5', '#ff2d87', '#00e5ff', '#ffb020'];
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = document.documentElement.scrollHeight;
+}
+function initParticles(){
+  const count = Math.min(90, Math.floor(window.innerWidth/14));
+  particles = Array.from({length:count}, () => ({
+    x: Math.random()*w,
+    y: Math.random()*h,
+    vx: (Math.random()-0.5)*0.35,
+    vy: (Math.random()-0.5)*0.35,
+    r: Math.random()*1.8+0.8,
+    c: colors[Math.floor(Math.random()*colors.length)]
+  }));
+}
+function step(){
+  ctx.clearRect(0,0,w,h);
+  particles.forEach(p=>{
+    p.x += p.vx; p.y += p.vy;
+    if(p.x<0||p.x>w) p.vx*=-1;
+    if(p.y<0||p.y>h) p.vy*=-1;
+    ctx.beginPath();
+    ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+    ctx.fillStyle = p.c;
+    ctx.globalAlpha = 0.7;
+    ctx.fill();
+  });
+  ctx.globalAlpha = 1;
+  for(let i=0;i<particles.length;i++){
+    for(let j=i+1;j<particles.length;j++){
+      const a=particles[i], b=particles[j];
+      const dx=a.x-b.x, dy=a.y-b.y;
+      const dist = Math.sqrt(dx*dx+dy*dy);
+      if(dist<110){
+        ctx.beginPath();
+        ctx.moveTo(a.x,a.y);
+        ctx.lineTo(b.x,b.y);
+        ctx.strokeStyle = a.c;
+        ctx.globalAlpha = (1 - dist/110)*0.18;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+  }
+  ctx.globalAlpha = 1;
+  if(!reduceMotion) requestAnimationFrame(step);
+}
+resize();
+initParticles();
+step();
+window.addEventListener('resize', () => { resize(); initParticles(); });
+
+const cdot = document.getElementById('cdot');
+const cring = document.getElementById('cring');
+let mx=0,my=0, rx=0, ry=0;
+window.addEventListener('mousemove', e=>{
+  mx=e.clientX; my=e.clientY;
+  cdot.style.left = mx+'px'; cdot.style.top = my+'px';
+});
+function ringLoop(){
+  rx += (mx-rx)*0.16; ry += (my-ry)*0.16;
+  cring.style.left = rx+'px'; cring.style.top = ry+'px';
+  requestAnimationFrame(ringLoop);
+}
+ringLoop();
+document.querySelectorAll('a, .skill-card, .stat-card, .edu-card, .project-card').forEach(el=>{
+  el.addEventListener('mouseenter', ()=>{ cring.style.width='54px'; cring.style.height='54px'; cring.style.borderColor='var(--cyan)'; });
+  el.addEventListener('mouseleave', ()=>{ cring.style.width='32px'; cring.style.height='32px'; cring.style.borderColor='var(--pink)'; });
+});
+
+const obs = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){ en.target.classList.add('in'); }
+  });
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>obs.observe(el));
+</script>
+
+</body>
+</html>
